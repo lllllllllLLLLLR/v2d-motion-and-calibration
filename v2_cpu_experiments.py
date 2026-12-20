@@ -1,5 +1,6 @@
 """CPU-only v2 experiments. Legacy notebooks and outputs are read-only inputs."""
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import time
 import resource
@@ -27,7 +28,7 @@ def depth():
     model_dir = V2 / 'm2/model'
     processor = AutoImageProcessor.from_pretrained(str(model_dir), local_files_only=True)
     model = AutoModelForDepthEstimation.from_pretrained(str(model_dir), local_files_only=True).cpu().eval()
-    cal = json.loads((ROOT / 'video_to_data_challenge/track_3/public/meta/camera_calibration.json').read_text())['cameras']['ego_cam_a']
+    cal = json.loads((DATA_ROOT / 'track_3/public/meta/camera_calibration.json').read_text())['cameras']['ego_cam_a']
     k0 = np.asarray(cal['intrinsic_matrix'], dtype=float)
     rows = []
     for fname in ['0000.jpg', '0015.jpg', '0029.jpg']:

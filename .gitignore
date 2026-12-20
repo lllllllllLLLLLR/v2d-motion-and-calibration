@@ -13,3 +13,5 @@ doc-fetch-resources/
 *.jpeg
 *.jpg
 *.png
+
+/video_to_data_challenge/

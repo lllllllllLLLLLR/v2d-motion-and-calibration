@@ -5,6 +5,7 @@ left untouched so that the failure mode remains auditable.
 """
 
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import resource
 import time
@@ -30,7 +31,7 @@ def pose_matrix(rvec, tvec):
 
 def load_calibration():
     raw = json.loads(
-        (ROOT / "video_to_data_challenge/track_3/public/meta/camera_calibration.json").read_text()
+        (DATA_ROOT / "track_3/public/meta/camera_calibration.json").read_text()
     )["cameras"]["ego_cam_a"]
     k0 = np.asarray(raw["intrinsic_matrix"], dtype=float)
     # The stored ego frames are rotated by 180 degrees relative to factory calibration.
@@ -45,7 +46,7 @@ def load_calibration():
 
 
 def read_frames():
-    path = ROOT / "video_to_data_challenge/track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
+    path = DATA_ROOT / "track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
     cap = cv2.VideoCapture(str(path))
     frames = []
     while True:
@@ -302,7 +303,7 @@ def main():
         if frame_idx % 30 == 0:
             print(f"frame {frame_idx}/{len(frames)}", flush=True)
 
-    gt = pd.read_parquet(ROOT / "video_to_data_challenge/track_3/public/data/chunk-000/episode_000011.parquet")
+    gt = pd.read_parquet(DATA_ROOT / "track_3/public/data/chunk-000/episode_000011.parquet")
     gt_obj = {}
     for entries in gt["observation.objects"]:
         for obj in entries:

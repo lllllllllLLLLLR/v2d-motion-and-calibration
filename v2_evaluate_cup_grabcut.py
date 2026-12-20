@@ -1,6 +1,7 @@
 """Align and score saved cup camera-space estimates against visible Track 3 GT."""
 
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import resource
 import time
@@ -19,7 +20,7 @@ OUT = ROOT / "outputs/v2/m4/cup_grabcut_tracking"
 def main():
     t0 = time.perf_counter()
     observations = json.loads((OUT / "observations.json").read_text())
-    gt = pd.read_parquet(ROOT / "video_to_data_challenge/track_3/public/data/chunk-000/episode_000011.parquet")
+    gt = pd.read_parquet(DATA_ROOT / "track_3/public/data/chunk-000/episode_000011.parquet")
     names = ["blue_cup", "beige_cup"]
     gt_objects = {name: [] for name in names}
     for entries in gt["observation.objects"]:

@@ -5,6 +5,7 @@ new run and writes to cup_grabcut_tracking without replacing prior attempts.
 """
 
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import resource
 import time
@@ -21,7 +22,7 @@ NAMES = ["blue_cup", "beige_cup"]
 
 def calibration():
     import json as json_module
-    raw = json_module.loads((ROOT / "video_to_data_challenge/track_3/public/meta/camera_calibration.json").read_text())["cameras"]["ego_cam_a"]
+    raw = json_module.loads((DATA_ROOT / "track_3/public/meta/camera_calibration.json").read_text())["cameras"]["ego_cam_a"]
     k0 = np.asarray(raw["intrinsic_matrix"], dtype=float)
     k = k0.copy()
     k[0, 2] = 2027.0 - k0[0, 2]
@@ -34,7 +35,7 @@ def calibration():
 
 
 def read_frames():
-    path = ROOT / "video_to_data_challenge/track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
+    path = DATA_ROOT / "track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
     cap = cv2.VideoCapture(str(path))
     k, dist = calibration()
     frames = []

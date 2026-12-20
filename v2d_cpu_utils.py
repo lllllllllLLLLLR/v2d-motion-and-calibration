@@ -8,11 +8,13 @@ import time
 from pathlib import Path
 from typing import Any, Iterable
 
+from data_paths import DATA_ROOT
+
 import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-DATA_ROOT = ROOT / "video_to_data_challenge"
+
 OUTPUT_ROOT = ROOT / "outputs"
 
 
@@ -84,22 +86,30 @@ def video_info(path: str | Path) -> dict[str, Any]:
 
 def sample_video(path: str | Path, max_frames: int = 16, resize_width: int = 640) -> tuple[list[np.ndarray], dict[str, Any]]:
     """Read evenly spaced BGR frames; bounded memory is important on a 16 GB machine."""
+    if max_frames < 1 or resize_width < 0:
+        raise ValueError("Invalid frame limit or width")
     info = video_info(path)
     n = info["frame_count"]
-    indices = np.linspace(0, max(0, n - 1), min(max_frames, max(1, n)), dtype=int).tolist()
+    indices = np.linspace(0, max(0, n - 1), min(max_frames, max(1, n)), dtype=int)
+    frames, kept = [], []
     cap = cv2.VideoCapture(str(path))
-    frames: list[np.ndarray] = []
-    for idx in indices:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, int(idx))
-        ok, frame = cap.read()
-        if not ok:
-            continue
-        if resize_width and frame.shape[1] > resize_width:
-            scale = resize_width / frame.shape[1]
-            frame = cv2.resize(frame, (resize_width, int(round(frame.shape[0] * scale))), interpolation=cv2.INTER_AREA)
-        frames.append(frame)
-    cap.release()
-    info.update({"sample_indices": indices, "sample_count": len(frames), "sample_fps": info["fps"] * len(indices) / max(1, n)})
+    try:
+        for idx in indices:
+            if not cap.set(cv2.CAP_PROP_POS_FRAMES, int(idx)) and idx != 0:
+                continue
+            ok, frame = cap.read()
+            if not ok:
+                continue
+            if resize_width and frame.shape[1] > resize_width:
+                h = max(1, round(frame.shape[0] * resize_width / frame.shape[1]))
+                frame = cv2.resize(frame, (resize_width, h), interpolation=cv2.INTER_AREA)
+            frames.append(frame)
+            kept.append(int(idx))
+    finally:
+        cap.release()
+    elapsed = kept[-1] - kept[0] if len(kept) > 1 else 0
+    rate = info["fps"] * (len(kept) - 1) / elapsed if elapsed else 0.0
+    info.update(sample_indices=kept, sample_count=len(kept), sample_fps=rate)
     return frames, info
 
 
@@ -175,15 +185,27 @@ def quat_angle_rad(q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
     """Quaternion geodesic angle for w-first [w,x,y,z] arrays."""
     a = np.asarray(q1, dtype=float)
     b = np.asarray(q2, dtype=float)
-    dot = np.sum(a * b, axis=-1) / (np.linalg.norm(a, axis=-1) * np.linalg.norm(b, axis=-1) + 1e-12)
-    return 2.0 * np.arccos(np.clip(np.abs(dot), -1.0, 1.0))
+    if a.shape[-1:] != (4,) or b.shape[-1:] != (4,):
+        raise ValueError("Expected (..., 4) quaternion arrays")
+    def unit(q):
+        norm = np.linalg.norm(q, axis=-1, keepdims=True)
+        if not np.all(np.isfinite(norm) & (norm > 0)):
+            raise ValueError("Invalid quaternion norm")
+        return q / norm
+    a, b = unit(a), unit(b)
+    b = np.where(np.sum(a * b, axis=-1, keepdims=True) < 0, -b, b)
+    return 4 * np.arctan2(np.linalg.norm(a - b, axis=-1), np.linalg.norm(a + b, axis=-1))
 
 
 def finite_difference(x: np.ndarray, dt: float, order: int = 1) -> np.ndarray:
     x = np.asarray(x, dtype=float)
-    if order == 1:
-        return np.gradient(x, dt, axis=0, edge_order=1)
-    return np.gradient(np.gradient(x, dt, axis=0, edge_order=1), dt, axis=0, edge_order=1)
+    if order not in (1, 2) or not np.isfinite(dt) or dt <= 0:
+        raise ValueError("Expected positive dt and derivative order 1 or 2")
+    if x.ndim == 0 or len(x) <= order:
+        raise ValueError("Insufficient time samples")
+    for _ in range(order):
+        x = np.gradient(x, dt, axis=0, edge_order=2 if len(x) >= 3 else 1)
+    return x
 
 
 def smooth_signal(x: np.ndarray, window: int = 7, polyorder: int = 2) -> np.ndarray:

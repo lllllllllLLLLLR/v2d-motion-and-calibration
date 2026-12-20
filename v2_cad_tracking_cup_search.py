@@ -7,6 +7,7 @@ blue cup CAD track.
 """
 
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import resource
 import time
@@ -27,7 +28,7 @@ NAMES = ["blue_cup", "beige_cup"]
 
 
 def read_frames():
-    path = ROOT / "video_to_data_challenge/track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
+    path = DATA_ROOT / "track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4"
     cap = cv2.VideoCapture(str(path))
     k, dist = load_calibration()
     frames = []
@@ -152,7 +153,7 @@ def main():
         if i % 25 == 0:
             print(f"frame {i}/{len(frames)}", flush=True)
 
-    gt = pd.read_parquet(ROOT / "video_to_data_challenge/track_3/public/data/chunk-000/episode_000011.parquet")
+    gt = pd.read_parquet(DATA_ROOT / "track_3/public/data/chunk-000/episode_000011.parquet")
     gt_objects = {name: [] for name in NAMES}
     for entries in gt["observation.objects"]:
         lookup = {obj["name"]: obj for obj in entries}

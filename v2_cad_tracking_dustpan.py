@@ -6,6 +6,7 @@ on a less degenerate silhouette.
 """
 
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import resource
 import time
@@ -32,7 +33,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def read_frames():
-    path = ROOT / "video_to_data_challenge/track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000039.mp4"
+    path = DATA_ROOT / "track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000039.mp4"
     cap = cv2.VideoCapture(str(path))
     k, dist = load_calibration()
     frames = []
@@ -252,7 +253,7 @@ def main():
         if i % 50 == 0:
             print(f"frame {i}/{len(frames)}", flush=True)
 
-    gt = pd.read_parquet(ROOT / "video_to_data_challenge/track_3/public/data/chunk-000/episode_000039.parquet")
+    gt = pd.read_parquet(DATA_ROOT / "track_3/public/data/chunk-000/episode_000039.parquet")
     gt_obj = [entry[0] for entry in gt["observation.objects"]]
     by_frame = {row["frame"]: row for row in observations}
     first = gt_transform(gt_obj[0])

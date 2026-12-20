@@ -1,5 +1,6 @@
 """Observed-mask to known-CAD contour ICP/PnP; no per-frame mocap pose input."""
 from pathlib import Path
+from data_paths import DATA_ROOT
 import json
 import time
 import resource
@@ -59,14 +60,14 @@ def fit_pose(vertices,contour,k,initial):
 
 def main():
     t0=time.perf_counter()
-    cap=cv2.VideoCapture(str(ROOT/'video_to_data_challenge/track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4'))
+    cap=cv2.VideoCapture(str(DATA_ROOT / 'track_3/public/videos/chunk-000/observation.images.ego_cam_a/episode_000011.mp4'))
     frames=[]
     while True:
         ok,fr=cap.read()
         if not ok:break
         frames.append(cv2.resize(fr,(640,480),interpolation=cv2.INTER_AREA))
     cap.release()
-    cal=json.loads((ROOT/'video_to_data_challenge/track_3/public/meta/camera_calibration.json').read_text())['cameras']['ego_cam_a']
+    cal=json.loads((DATA_ROOT / 'track_3/public/meta/camera_calibration.json').read_text())['cameras']['ego_cam_a']
     k=np.array(cal['intrinsic_matrix'],float); k[0,2]=2027-k[0,2];k[1,2]=1519-k[1,2];k[0]*=640/2028;k[1]*=480/1520
     dist=np.array(cal['distortion_coefficients'],float);dist[2:4]*=-1
     frames=[cv2.undistort(f,k,dist) for f in frames]
@@ -118,7 +119,7 @@ def main():
             cv2.imwrite(str(OUT/f'overlay_{i:04d}.jpg'),overlay)
         if i%30==0:print(f'frame {i}/{len(frames)}',flush=True)
     # Ground truth enters only after every image estimate is finished.
-    gt=pd.read_parquet(ROOT/'video_to_data_challenge/track_3/public/data/chunk-000/episode_000011.parquet')
+    gt=pd.read_parquet(DATA_ROOT / 'track_3/public/data/chunk-000/episode_000011.parquet')
     gt_obj={}
     for entry in gt['observation.objects']:
         for obj in entry:
