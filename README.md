@@ -1,8 +1,8 @@
-# NVIDIA V2D Challenge — My Work
+# From human demonstrations to robot motion
 
-My participation work for the **NVIDIA V2D (Video-to-Data) Challenge** (CoRL 2026): turning human demonstration videos into robot-ready data. This repo contains my own analysis notebooks and CPU experiments — the official starter toolkit lives in [nvidia-isaac/video_to_data](https://github.com/nvidia-isaac/video_to_data) and is not included here.
+For the **NVIDIA Video-to-Data Challenge · CoRL 2026**, I explored reconstruction on CPU, sensitivity to noise and motion retargeting. The notebooks document my experiments with the [official toolkit](https://github.com/nvidia-isaac/video_to_data).
 
-## Highlights
+## What’s inside
 
 - **Dataset audit** (`01_dataset_audit.ipynb`) — audits the V2D dataset: file inventory, formats, platform checks.
 - **CPU reconstruction comparison** (`02_cpu_reconstruction_comparison.ipynb`) — compares reconstruction approaches under CPU constraints.
