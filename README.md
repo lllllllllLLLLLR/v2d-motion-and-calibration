@@ -1,6 +1,18 @@
-# From human demonstrations to robot motion
+# Video-to-Data — Motion Retargeting and Camera Calibration
 
 For the **NVIDIA Video-to-Data Challenge · CoRL 2026**, I explored reconstruction on CPU, sensitivity to noise and motion retargeting. The notebooks document my experiments with the [official toolkit](https://github.com/nvidia-isaac/video_to_data).
+
+[Inspect the distortion checks](calibration_audit.py) · [Project index](https://github.com/lllllllllLLLLLR/lllllllllLLLLLR#projects-by-research-area) · CoRL 2026 challenge · October 2026 GitHub archive
+
+![Acceleration amplification before and after smoothing, with downstream motion diagnostics. The vertical reference marks a ratio of one.](docs/figures/motion-noise.png)
+
+_Acceleration amplification before and after smoothing, with downstream motion diagnostics. The vertical reference marks a ratio of one._ [Notebook · cell 7](03_track2_noise_and_retarget.ipynb)
+
+## What to check
+
+The projection and inverse distortion steps use the same calibration. A small round-trip residual can survive a wrong focal length. Independent image points would test physical accuracy.
+
+Run `python -m unittest -v test_cpu` before the full motion experiments. The audit uses only calibration metadata.
 
 ## Six-camera calibration audit
 
